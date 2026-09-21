@@ -1,7 +1,8 @@
-﻿"use client"
+"use client"
 import { useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
 import Link from "next/link"
+import { useRequireRole } from "@/lib/useRequireRole"
 
 interface Appointment {
   id: string
@@ -12,6 +13,7 @@ interface Appointment {
 }
 
 export default function DoctorDashboard() {
+  const allowed = useRequireRole(["doctor"])
   const [appointments, setAppointments] = useState<Appointment[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
@@ -45,17 +47,21 @@ export default function DoctorDashboard() {
   }
 
   useEffect(() => {
-    // loadAppointments sets state only after an await, and is intentionally
-    // reused both here (initial load) and in updateStatus (refresh after action).
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadAppointments()
-  }, [])
+    if (allowed) {
+      // loadAppointments sets state only after an await, and is intentionally
+      // reused both here (initial load once access is confirmed) and in
+      // updateStatus (refresh after confirm/cancel).
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      loadAppointments()
+    }
+  }, [allowed])
 
   async function updateStatus(appointmentId: string, status: string) {
     await supabase.from("appointments").update({ status }).eq("id", appointmentId)
     loadAppointments()
   }
 
+  if (!allowed) return <p className="p-8">Checking access...</p>
   if (loading) return <p className="p-8">Loading...</p>
   if (error) return <p className="p-8 text-red-600">{error}</p>
 
@@ -68,7 +74,7 @@ export default function DoctorDashboard() {
             <div>
               <p className="font-semibold">{appt.profiles?.full_name}</p>
               <p className="text-sm text-gray-500">
-                {new Date(appt.scheduled_at).toLocaleString()} — {appt.status}
+                {new Date(appt.scheduled_at).toLocaleString()}  {appt.status}
               </p>
             </div>
             <div className="flex gap-2 items-center">

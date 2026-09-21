@@ -1,9 +1,11 @@
-﻿"use client"
+"use client"
 import { useState } from "react"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { supabase } from "@/lib/supabase"
+import { useRequireRole } from "@/lib/useRequireRole"
 
 export default function PrescribePage() {
+  const allowed = useRequireRole(["doctor"])
   const params = useParams()
   const searchParams = useSearchParams()
   const appointmentId = params.appointmentId as string
@@ -42,6 +44,8 @@ export default function PrescribePage() {
       setTimeout(() => router.push("/dashboard"), 1500)
     }
   }
+
+  if (!allowed) return <p className="p-8">Checking access...</p>
 
   if (success) {
     return <p className="p-8 text-green-600">Prescription saved. Redirecting...</p>

@@ -51,6 +51,7 @@ export default function NavBar() {
             <>
               <Link href="/doctors">Doctors</Link>
               <Link href="/book">Book</Link>
+              <Link href="/my-appointments">My Appointments</Link>
               <Link href="/records">My Records</Link>
               <Link href="/symptom-check">Symptom Checker</Link>
               <Link href="/voice-check">Voice Checker</Link>

@@ -1,13 +1,15 @@
-﻿"use client"
+"use client"
 import { useEffect, useState } from "react"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 import VideoCallRoom from "@/components/VideoCallRoom"
 
 export default function CallPage() {
   const params = useParams()
+  const router = useRouter()
   const appointmentId = params.appointmentId as string
   const [displayName, setDisplayName] = useState("")
+  const [role, setRole] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
 
@@ -22,15 +24,24 @@ export default function CallPage() {
 
       const { data: profile } = await supabase
         .from("profiles")
-        .select("full_name")
+        .select("full_name, role")
         .eq("id", user.id)
         .single()
 
       setDisplayName(profile?.full_name || "Guest")
+      setRole(profile?.role || null)
       setLoading(false)
     }
     loadUser()
   }, [])
+
+  function handleCallEnd() {
+    if (role === "doctor") {
+      router.push("/dashboard")
+    } else {
+      router.push("/my-appointments")
+    }
+  }
 
   if (loading) return <p className="p-8">Loading call...</p>
   if (error) return <p className="p-8 text-red-600">{error}</p>
@@ -38,7 +49,7 @@ export default function CallPage() {
   return (
     <div className="w-full h-screen p-4">
       <h1 className="text-xl font-bold mb-2">Video Consultation</h1>
-      <VideoCallRoom roomId={appointmentId} displayName={displayName} />
+      <VideoCallRoom roomId={appointmentId} displayName={displayName} onCallEnd={handleCallEnd} />
     </div>
   )
 }

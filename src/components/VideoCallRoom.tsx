@@ -1,13 +1,15 @@
-﻿"use client"
+"use client"
 import { useEffect, useRef } from "react"
 
 interface VideoCallRoomProps {
   roomId: string
   displayName: string
+  onCallEnd?: () => void
 }
 
 interface JitsiMeetAPI {
   dispose: () => void
+  addEventListener: (event: string, listener: () => void) => void
 }
 
 interface JitsiMeetExternalAPIConstructor {
@@ -20,7 +22,7 @@ declare global {
   }
 }
 
-export default function VideoCallRoom({ roomId, displayName }: VideoCallRoomProps) {
+export default function VideoCallRoom({ roomId, displayName, onCallEnd }: VideoCallRoomProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const apiRef = useRef<JitsiMeetAPI | null>(null)
 
@@ -32,13 +34,21 @@ export default function VideoCallRoom({ roomId, displayName }: VideoCallRoomProp
       const JitsiMeetExternalAPI = window.JitsiMeetExternalAPI
       if (!JitsiMeetExternalAPI) return
 
-      apiRef.current = new JitsiMeetExternalAPI("meet.jit.si", {
+      const api = new JitsiMeetExternalAPI("meet.jit.si", {
         roomName: `girum-appointment-${roomId}`,
         parentNode: containerRef.current,
         userInfo: { displayName },
         width: "100%",
         height: "100%",
       })
+
+      api.addEventListener("videoConferenceLeft", () => {
+        api.dispose()
+        apiRef.current = null
+        onCallEnd?.()
+      })
+
+      apiRef.current = api
     }
 
     const existingScript = document.querySelector('script[src="https://meet.jit.si/external_api.js"]')
@@ -62,7 +72,7 @@ export default function VideoCallRoom({ roomId, displayName }: VideoCallRoomProp
         apiRef.current = null
       }
     }
-  }, [roomId, displayName])
+  }, [roomId, displayName, onCallEnd])
 
   return <div ref={containerRef} style={{ width: "100%", height: "600px" }} />
 }

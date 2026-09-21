@@ -1,6 +1,7 @@
-﻿"use client"
+"use client"
 import { useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
+import { useRequireRole } from "@/lib/useRequireRole"
 
 interface Appointment {
   id: string
@@ -11,6 +12,7 @@ interface Appointment {
 }
 
 export default function AdminDashboard() {
+  const allowed = useRequireRole(["admin"])
   const [doctorCount, setDoctorCount] = useState(0)
   const [patientCount, setPatientCount] = useState(0)
   const [appointments, setAppointments] = useState<Appointment[]>([])
@@ -18,6 +20,8 @@ export default function AdminDashboard() {
   const [error, setError] = useState("")
 
   useEffect(() => {
+    if (!allowed) return
+
     async function loadAdminData() {
       const { count: doctors } = await supabase
         .from("profiles")
@@ -67,8 +71,9 @@ export default function AdminDashboard() {
       setLoading(false)
     }
     loadAdminData()
-  }, [])
+  }, [allowed])
 
+  if (!allowed) return <p className="p-8">Checking access...</p>
   if (loading) return <p className="p-8">Loading...</p>
   if (error) return <p className="p-8 text-red-600">{error}</p>
 
@@ -97,7 +102,7 @@ export default function AdminDashboard() {
           <div key={appt.id} className="border rounded p-4">
             <p className="font-semibold">{appt.patient?.full_name} with {appt.doctor?.full_name}</p>
             <p className="text-sm text-gray-500">
-              {new Date(appt.scheduled_at).toLocaleString()} — {appt.status}
+              {new Date(appt.scheduled_at).toLocaleString()}  {appt.status}
             </p>
           </div>
         ))}
