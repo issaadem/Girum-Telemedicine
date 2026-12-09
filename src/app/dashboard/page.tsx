@@ -1,8 +1,9 @@
-"use client"
+﻿"use client"
 import { useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
 import Link from "next/link"
 import { useRequireRole } from "@/lib/useRequireRole"
+import LoadingSpinner from "@/components/LoadingSpinner"
 
 interface Appointment {
   id: string
@@ -48,11 +49,7 @@ export default function DoctorDashboard() {
 
   useEffect(() => {
     if (allowed) {
-      // loadAppointments sets state only after an await, and is intentionally
-      // reused both here (initial load once access is confirmed) and in
-      // updateStatus (refresh after confirm/cancel).
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      loadAppointments()
+      queueMicrotask(() => loadAppointments())
     }
   }, [allowed])
 
@@ -61,34 +58,44 @@ export default function DoctorDashboard() {
     loadAppointments()
   }
 
-  if (!allowed) return <p className="p-8">Checking access...</p>
-  if (loading) return <p className="p-8">Loading...</p>
-  if (error) return <p className="p-8 text-red-600">{error}</p>
+  if (!allowed) return <LoadingSpinner label="Checking access..." />
+  if (loading) return <LoadingSpinner label="Loading your appointments..." />
+  if (error) return <p className="max-w-3xl mx-auto px-6 py-16 text-red-600">{error}</p>
+
+  const statusStyles: Record<string, string> = {
+    pending: "bg-tile text-ink/70",
+    confirmed: "bg-primary/10 text-primary",
+    completed: "bg-tile text-ink/50",
+    cancelled: "bg-red-50 text-red-600",
+  }
 
   return (
-    <div className="max-w-3xl mx-auto p-8">
-      <h1 className="text-2xl font-bold mb-6">Your Appointments</h1>
+    <div className="max-w-3xl mx-auto px-6 py-16">
+      <h1 className="text-3xl font-bold mb-8">Your Appointments</h1>
       <div className="space-y-4">
         {appointments.map((appt) => (
-          <div key={appt.id} className="border rounded p-4 flex justify-between items-center">
+          <div key={appt.id} className="card border-l-4 border-l-primary p-5 flex flex-wrap justify-between items-center gap-4">
             <div>
               <p className="font-semibold">{appt.profiles?.full_name}</p>
-              <p className="text-sm text-gray-500">
-                {new Date(appt.scheduled_at).toLocaleString()}  {appt.status}
+              <p className="text-sm text-ink/60 mb-2">
+                {new Date(appt.scheduled_at).toLocaleString()}
               </p>
+              <span className={`text-xs font-medium px-3 py-1 rounded-full ${statusStyles[appt.status] || "bg-tile"}`}>
+                {appt.status}
+              </span>
             </div>
-            <div className="flex gap-2 items-center">
+            <div className="flex gap-2 items-center flex-wrap">
               {appt.status === "pending" && (
                 <>
                   <button
                     onClick={() => updateStatus(appt.id, "confirmed")}
-                    className="bg-green-600 text-white px-3 py-2 rounded text-sm"
+                    className="btn-animated bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-full text-sm font-medium"
                   >
                     Confirm
                   </button>
                   <button
                     onClick={() => updateStatus(appt.id, "cancelled")}
-                    className="bg-red-600 text-white px-3 py-2 rounded text-sm"
+                    className="btn-animated bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-full text-sm font-medium"
                   >
                     Cancel
                   </button>
@@ -97,18 +104,18 @@ export default function DoctorDashboard() {
               {appt.status === "confirmed" && (
                 <Link
                   href={`/prescribe/${appt.id}?patientId=${appt.patient_id}`}
-                  className="bg-purple-600 text-white px-3 py-2 rounded text-sm"
+                  className="btn-animated bg-accent hover:bg-accent-dark text-white px-4 py-2 rounded-full text-sm font-medium"
                 >
                   Prescribe
                 </Link>
               )}
-              <Link href={`/call/${appt.id}`} className="bg-blue-600 text-white px-4 py-2 rounded text-sm">
+              <Link href={`/call/${appt.id}`} className="btn-animated bg-primary hover:bg-primary-dark text-white px-5 py-2 rounded-full text-sm font-medium">
                 Join Call
               </Link>
             </div>
           </div>
         ))}
-        {appointments.length === 0 && <p>No appointments scheduled.</p>}
+        {appointments.length === 0 && <p className="text-ink/60">No appointments scheduled.</p>}
       </div>
     </div>
   )

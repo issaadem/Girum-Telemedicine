@@ -40,12 +40,7 @@ export default function BookAppointmentPage() {
 
     const { data: appointment, error: apptError } = await supabase
       .from("appointments")
-      .insert({
-        patient_id: user.id,
-        doctor_id: doctorId,
-        scheduled_at: scheduledAt,
-        status: "pending"
-      })
+      .insert({ patient_id: user.id, doctor_id: doctorId, scheduled_at: scheduledAt, status: "pending" })
       .select("id")
       .single()
 
@@ -56,11 +51,7 @@ export default function BookAppointmentPage() {
 
     setStep("paying")
 
-    const result = await processPayment({
-      appointmentId: appointment.id,
-      patientId: user.id,
-      amount: CONSULTATION_FEE,
-    })
+    const result = await processPayment({ appointmentId: appointment.id, patientId: user.id, amount: CONSULTATION_FEE })
 
     if (!result.success) {
       setError(result.error || "Payment failed.")
@@ -73,51 +64,55 @@ export default function BookAppointmentPage() {
 
   if (step === "done") {
     return (
-      <div className="max-w-md mx-auto p-8 text-center">
-        <h1 className="text-xl font-bold mb-2">Appointment booked and paid!</h1>
-        <p>We&apos;ll notify you once the doctor confirms.</p>
+      <div className="max-w-md mx-auto px-6 py-16">
+        <div className="card p-8 text-center">
+          <h1 className="text-xl font-bold mb-2">Appointment booked and paid!</h1>
+          <p className="text-ink/70">We&apos;ll notify you once the doctor confirms.</p>
+        </div>
       </div>
     )
   }
 
   if (step === "paying") {
     return (
-      <div className="max-w-md mx-auto p-8 text-center">
-        <p>Processing payment...</p>
+      <div className="max-w-md mx-auto px-6 py-16">
+        <div className="card p-8 text-center text-ink/70">Processing payment...</div>
       </div>
     )
   }
 
   return (
-    <div className="max-w-md mx-auto p-8">
-      <h1 className="text-2xl font-bold mb-2">Book an Appointment</h1>
-      <p className="text-gray-500 mb-6">Consultation fee: {CONSULTATION_FEE} ETB</p>
-      <form onSubmit={handleBooking} className="space-y-4">
-        <select
-          value={doctorId}
-          onChange={(e) => setDoctorId(e.target.value)}
-          className="w-full border rounded p-2"
-          required
-        >
-          <option value="">Select a doctor</option>
-          {doctors.map((doc) => (
-            <option key={doc.id} value={doc.id}>
-              {doc.profiles?.full_name}  {doc.specialties?.name}
-            </option>
-          ))}
-        </select>
-        <input
-          type="datetime-local"
-          value={scheduledAt}
-          onChange={(e) => setScheduledAt(e.target.value)}
-          className="w-full border rounded p-2"
-          required
-        />
-        {error && <p className="text-red-600 text-sm">{error}</p>}
-        <button type="submit" className="w-full bg-blue-600 text-white rounded p-2">
-          Book &amp; Pay {CONSULTATION_FEE} ETB
-        </button>
-      </form>
+    <div className="max-w-md mx-auto px-6 py-16">
+      <div className="card p-8">
+        <h1 className="text-2xl font-bold mb-1">Book an Appointment</h1>
+        <p className="text-ink/60 mb-6">Consultation fee: {CONSULTATION_FEE} ETB</p>
+        <form onSubmit={handleBooking} className="space-y-4">
+          <select
+            value={doctorId}
+            onChange={(e) => setDoctorId(e.target.value)}
+            className="w-full border border-border rounded-xl p-3 focus:outline-none focus:border-primary transition-colors"
+            required
+          >
+            <option value="">Select a doctor</option>
+            {doctors.map((doc) => (
+              <option key={doc.id} value={doc.id}>
+                {doc.profiles?.full_name}  {doc.specialties?.name}
+              </option>
+            ))}
+          </select>
+          <input
+            type="datetime-local"
+            value={scheduledAt}
+            onChange={(e) => setScheduledAt(e.target.value)}
+            className="w-full border border-border rounded-xl p-3 focus:outline-none focus:border-primary transition-colors"
+            required
+          />
+          {error && <p className="text-red-600 text-sm">{error}</p>}
+          <button type="submit" className="btn-animated w-full bg-primary hover:bg-primary-dark text-white rounded-full p-3 font-medium">
+            Book &amp; Pay {CONSULTATION_FEE} ETB
+          </button>
+        </form>
+      </div>
     </div>
   )
 }

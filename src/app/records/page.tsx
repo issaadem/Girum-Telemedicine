@@ -1,6 +1,7 @@
-﻿"use client"
+"use client"
 import { useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
+import LoadingSpinner from "@/components/LoadingSpinner"
 
 interface Appointment {
   id: string
@@ -31,24 +32,16 @@ export default function PatientRecordsPage() {
         setLoading(false)
         return
       }
-
       const { data: apptData, error: apptError } = await supabase
         .from("appointments")
-        .select(`
-          id,
-          scheduled_at,
-          status,
-          doctors ( profiles ( full_name ), specialties ( name ) )
-        `)
+        .select(`id, scheduled_at, status, doctors ( profiles ( full_name ), specialties ( name ) )`)
         .eq("patient_id", user.id)
         .order("scheduled_at", { ascending: false })
-
       const { data: presData, error: presError } = await supabase
         .from("prescriptions")
         .select("id, medication, dosage, instructions, created_at")
         .eq("patient_id", user.id)
         .order("created_at", { ascending: false })
-
       if (apptError || presError) {
         setError(apptError?.message || presError?.message || "Something went wrong.")
       } else {
@@ -60,38 +53,38 @@ export default function PatientRecordsPage() {
     loadRecords()
   }, [])
 
-  if (loading) return <p className="p-8">Loading...</p>
-  if (error) return <p className="p-8 text-red-600">{error}</p>
+  if (loading) return <LoadingSpinner label="Loading your records..." />
+  if (error) return <p className="max-w-3xl mx-auto px-6 py-16 text-red-600">{error}</p>
 
   return (
-    <div className="max-w-3xl mx-auto p-8 space-y-10">
+    <div className="max-w-3xl mx-auto px-6 py-16 space-y-14">
       <div>
-        <h1 className="text-2xl font-bold mb-6">Your Appointment History</h1>
-        <div className="space-y-4">
+        <h1 className="text-3xl font-bold mb-8">Your Appointment History</h1>
+        <div className="space-y-3">
           {appointments.map((appt) => (
-            <div key={appt.id} className="border rounded p-4">
+            <div key={appt.id} className="card border-l-4 border-l-primary p-5">
               <p className="font-semibold">{appt.doctors?.profiles?.full_name}</p>
-              <p className="text-sm text-gray-500">{appt.doctors?.specialties?.name}</p>
-              <p className="text-sm text-gray-500">
-                {new Date(appt.scheduled_at).toLocaleString()} — {appt.status}
+              <p className="text-sm text-primary">{appt.doctors?.specialties?.name}</p>
+              <p className="text-sm text-ink/60">
+                {new Date(appt.scheduled_at).toLocaleString()} &middot; {appt.status}
               </p>
             </div>
           ))}
-          {appointments.length === 0 && <p>No appointments yet.</p>}
+          {appointments.length === 0 && <p className="text-ink/60">No appointments yet.</p>}
         </div>
       </div>
 
       <div>
-        <h2 className="text-2xl font-bold mb-6">Your Prescriptions</h2>
-        <div className="space-y-4">
+        <h2 className="text-2xl font-bold mb-8">Your Prescriptions</h2>
+        <div className="space-y-3">
           {prescriptions.map((p) => (
-            <div key={p.id} className="border rounded p-4">
-              <p className="font-semibold">{p.medication} — {p.dosage}</p>
-              {p.instructions && <p className="text-sm text-gray-600 mt-1">{p.instructions}</p>}
-              <p className="text-sm text-gray-400 mt-1">{new Date(p.created_at).toLocaleDateString()}</p>
+            <div key={p.id} className="card border-l-4 border-l-accent p-5">
+              <p className="font-semibold">{p.medication} &middot; {p.dosage}</p>
+              {p.instructions && <p className="text-sm text-ink/70 mt-1">{p.instructions}</p>}
+              <p className="text-sm text-ink/50 mt-1">{new Date(p.created_at).toLocaleDateString()}</p>
             </div>
           ))}
-          {prescriptions.length === 0 && <p>No prescriptions yet.</p>}
+          {prescriptions.length === 0 && <p className="text-ink/60">No prescriptions yet.</p>}
         </div>
       </div>
     </div>

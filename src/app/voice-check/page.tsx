@@ -32,14 +32,33 @@ export default function VoiceCheckPage() {
   async function startSession() {
     setStatus("connecting")
     try {
+      // ① Request mic FIRST — must be closest to the user gesture to avoid
+      //    NotAllowedError in strict browsers (Chrome, Safari, Firefox).
+      let stream: MediaStream
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        })
+      } catch (micErr) {
+        console.error("Microphone permission denied:", micErr)
+        setStatus("error")
+        return
+      }
+      streamRef.current = stream
+
+      // ② Create & resume AudioContext after a user gesture so it isn't suspended.
+      const audioContext = new AudioContext({ sampleRate: 24000 })
+      if (audioContext.state === "suspended") {
+        await audioContext.resume()
+      }
+      audioContextRef.current = audioContext
+      nextPlayTimeRef.current = audioContext.currentTime
+
+      // ③ Now fetch the token and connect to the live session.
       const tokenRes = await fetch("/api/voice-token", { method: "POST" })
       const { token } = await tokenRes.json()
 
       const client = new GoogleGenAI({ apiKey: token, httpOptions: { apiVersion: "v1alpha" } })
-
-      const audioContext = new AudioContext({ sampleRate: 24000 })
-      audioContextRef.current = audioContext
-      nextPlayTimeRef.current = audioContext.currentTime
 
       const session = await client.live.connect({
         model: "gemini-3.1-flash-live-preview",
@@ -61,17 +80,13 @@ export default function VoiceCheckPage() {
 
       sessionRef.current = session as unknown as LiveSession
 
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-      })
-      streamRef.current = stream
+      // ④ Wire mic stream into the processor.
       const source = audioContext.createMediaStreamSource(stream)
       const processor = audioContext.createScriptProcessor(4096, 1, 1)
 
       processor.onaudioprocess = (e) => {
         const assistantIsTalking = audioContext.currentTime < nextPlayTimeRef.current
         if (!micEnabledRef.current || assistantIsTalking) return
-
         const inputData = e.inputBuffer.getChannelData(0)
         const pcm16 = floatTo16BitPCM(inputData)
         const base64 = arrayBufferToBase64(pcm16)
@@ -116,45 +131,44 @@ export default function VoiceCheckPage() {
     const binary = atob(base64Data)
     const bytes = new Uint8Array(binary.length)
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
-
     const int16 = new Int16Array(bytes.buffer)
     const float32 = new Float32Array(int16.length)
     for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768
-
     const audioBuffer = ctx.createBuffer(1, float32.length, 24000)
     audioBuffer.copyToChannel(float32, 0)
     const source = ctx.createBufferSource()
     source.buffer = audioBuffer
     source.connect(ctx.destination)
-
     const startTime = Math.max(ctx.currentTime, nextPlayTimeRef.current)
     source.start(startTime)
     nextPlayTimeRef.current = startTime + audioBuffer.duration
   }
 
   return (
-    <div className="max-w-md mx-auto p-8 text-center">
-      <h1 className="text-2xl font-bold mb-6">Voice Symptom Checker</h1>
-      <p className="text-gray-600 mb-6">
-        {status === "idle" && "Tap start and speak naturally, in Amharic or English. Headphones recommended."}
-        {status === "connecting" && "Connecting..."}
-        {status === "active" && "Listening... speak now."}
-        {status === "error" && "Something went wrong. Please try again."}
-      </p>
-      {status === "idle" || status === "error" ? (
-        <button onClick={startSession} className="bg-blue-600 text-white px-6 py-3 rounded-full">
-          Start
-        </button>
-      ) : (
-        <div className="flex gap-3 justify-center">
-          <button onClick={toggleMic} className={`px-6 py-3 rounded-full ${micEnabled ? "bg-gray-600" : "bg-yellow-600"} text-white`}>
-            {micEnabled ? "Mute Mic" : "Unmute Mic"}
+    <div className="max-w-md mx-auto px-6 py-16">
+      <div className="card p-10 text-center">
+        <h1 className="text-2xl font-bold mb-4">Voice Symptom Checker</h1>
+        <p className="text-ink/70 mb-8">
+          {status === "idle" && "Tap start and speak naturally, in Amharic or English. Headphones recommended."}
+          {status === "connecting" && "Connecting..."}
+          {status === "active" && "Listening... speak now."}
+          {status === "error" && "Something went wrong. Check that microphone access is allowed in your browser, then try again."}
+        </p>
+        {status === "idle" || status === "error" ? (
+          <button onClick={startSession} className="btn-animated bg-primary hover:bg-primary-dark text-white px-8 py-3 rounded-full font-medium">
+            Start
           </button>
-          <button onClick={stopSession} className="bg-red-600 text-white px-6 py-3 rounded-full">
-            End Session
-          </button>
-        </div>
-      )}
+        ) : (
+          <div className="flex gap-3 justify-center">
+            <button onClick={toggleMic} className={`btn-animated px-6 py-3 rounded-full font-medium text-white ${micEnabled ? "bg-ink/60" : "bg-accent"}`}>
+              {micEnabled ? "Mute Mic" : "Unmute Mic"}
+            </button>
+            <button onClick={stopSession} className="btn-animated bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-full font-medium">
+              End Session
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

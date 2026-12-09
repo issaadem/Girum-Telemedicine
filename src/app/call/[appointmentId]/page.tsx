@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 import VideoCallRoom from "@/components/VideoCallRoom"
+import LoadingSpinner from "@/components/LoadingSpinner"
 
 export default function CallPage() {
   const params = useParams()
@@ -43,7 +44,7 @@ export default function CallPage() {
     }
   }
 
-  if (loading) return <p className="p-8">Loading call...</p>
+  if (loading) return <LoadingSpinner label="Loading your call..." />
   if (error) return <p className="p-8 text-red-600">{error}</p>
 
   return (

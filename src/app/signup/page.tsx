@@ -1,4 +1,4 @@
-﻿"use client"
+"use client"
 import { useState } from "react"
 import { supabase } from "@/lib/supabase"
 import { useRouter } from "next/navigation"
@@ -13,15 +13,11 @@ export default function SignupPage() {
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault()
     setError("")
-
     const { error } = await supabase.auth.signUp({
       email,
       password,
-      options: {
-        data: { full_name: fullName, role: "patient" }
-      }
+      options: { data: { full_name: fullName, role: "patient" } },
     })
-
     if (error) {
       setError(error.message)
     } else {
@@ -30,38 +26,41 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <form onSubmit={handleSignup} className="w-full max-w-sm space-y-4">
-        <h1 className="text-2xl font-bold">Create your account</h1>
-        <input
-          type="text"
-          placeholder="Full name"
-          value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
-          className="w-full border rounded p-2"
-          required
-        />
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="w-full border rounded p-2"
-          required
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="w-full border rounded p-2"
-          required
-        />
-        {error && <p className="text-red-600 text-sm">{error}</p>}
-        <button type="submit" className="w-full bg-blue-600 text-white rounded p-2">
-          Sign Up
-        </button>
-      </form>
+    <div className="max-w-md mx-auto px-6 py-16">
+      <div className="card p-8">
+        <h1 className="text-2xl font-bold mb-1">Create your account</h1>
+        <p className="text-ink/60 text-sm mb-6">Book and manage your Girum Hospital care online</p>
+        <form onSubmit={handleSignup} className="space-y-4">
+          <input
+            type="text"
+            placeholder="Full name"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            className="w-full border border-border rounded-xl p-3 focus:outline-none focus:border-primary transition-colors"
+            required
+          />
+          <input
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full border border-border rounded-xl p-3 focus:outline-none focus:border-primary transition-colors"
+            required
+          />
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full border border-border rounded-xl p-3 focus:outline-none focus:border-primary transition-colors"
+            required
+          />
+          {error && <p className="text-red-600 text-sm">{error}</p>}
+          <button type="submit" className="btn-animated w-full bg-primary hover:bg-primary-dark text-white rounded-full p-3 font-medium">
+            Sign Up
+          </button>
+        </form>
+      </div>
     </div>
   )
 }

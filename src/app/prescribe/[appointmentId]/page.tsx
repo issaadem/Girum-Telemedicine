@@ -3,6 +3,7 @@ import { useState } from "react"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 import { useRequireRole } from "@/lib/useRequireRole"
+import LoadingSpinner from "@/components/LoadingSpinner"
 
 export default function PrescribePage() {
   const allowed = useRequireRole(["doctor"])
@@ -45,44 +46,46 @@ export default function PrescribePage() {
     }
   }
 
-  if (!allowed) return <p className="p-8">Checking access...</p>
+  if (!allowed) return <LoadingSpinner label="Checking access..." />
 
   if (success) {
     return <p className="p-8 text-green-600">Prescription saved. Redirecting...</p>
   }
 
   return (
-    <div className="max-w-md mx-auto p-8">
-      <h1 className="text-2xl font-bold mb-6">Write Prescription</h1>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <input
-          type="text"
-          placeholder="Medication name"
-          value={medication}
-          onChange={(e) => setMedication(e.target.value)}
-          className="w-full border rounded p-2"
-          required
-        />
-        <input
-          type="text"
-          placeholder="Dosage (e.g. 500mg twice daily)"
-          value={dosage}
-          onChange={(e) => setDosage(e.target.value)}
-          className="w-full border rounded p-2"
-          required
-        />
-        <textarea
-          placeholder="Additional instructions (optional)"
-          value={instructions}
-          onChange={(e) => setInstructions(e.target.value)}
-          className="w-full border rounded p-2"
-          rows={3}
-        />
-        {error && <p className="text-red-600 text-sm">{error}</p>}
-        <button type="submit" className="w-full bg-blue-600 text-white rounded p-2">
-          Save Prescription
-        </button>
-      </form>
+    <div className="max-w-md mx-auto px-6 py-16">
+      <div className="card p-8">
+        <h1 className="text-2xl font-bold mb-6">Write Prescription</h1>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <input
+            type="text"
+            placeholder="Medication name"
+            value={medication}
+            onChange={(e) => setMedication(e.target.value)}
+            className="w-full border border-border rounded-xl p-3 focus:outline-none focus:border-primary transition-colors"
+            required
+          />
+          <input
+            type="text"
+            placeholder="Dosage (e.g. 500mg twice daily)"
+            value={dosage}
+            onChange={(e) => setDosage(e.target.value)}
+            className="w-full border border-border rounded-xl p-3 focus:outline-none focus:border-primary transition-colors"
+            required
+          />
+          <textarea
+            placeholder="Additional instructions (optional)"
+            value={instructions}
+            onChange={(e) => setInstructions(e.target.value)}
+            className="w-full border border-border rounded-xl p-3 focus:outline-none focus:border-primary transition-colors"
+            rows={3}
+          />
+          {error && <p className="text-red-600 text-sm">{error}</p>}
+          <button type="submit" className="btn-animated w-full bg-primary hover:bg-primary-dark text-white rounded-full p-3 font-medium">
+            Save Prescription
+          </button>
+        </form>
+      </div>
     </div>
   )
 }

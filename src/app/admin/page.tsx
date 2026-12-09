@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
 import { useRequireRole } from "@/lib/useRequireRole"
+import LoadingSpinner from "@/components/LoadingSpinner"
+import { Stethoscope, Users, CalendarCheck } from "lucide-react"
 
 interface Appointment {
   id: string
@@ -73,40 +75,59 @@ export default function AdminDashboard() {
     loadAdminData()
   }, [allowed])
 
-  if (!allowed) return <p className="p-8">Checking access...</p>
-  if (loading) return <p className="p-8">Loading...</p>
-  if (error) return <p className="p-8 text-red-600">{error}</p>
+  if (!allowed) return <LoadingSpinner label="Checking access..." />
+  if (loading) return <LoadingSpinner label="Loading hospital data..." />
+  if (error) return <p className="max-w-4xl mx-auto px-6 py-16 text-red-600">{error}</p>
+
+  const statusStyles: Record<string, string> = {
+    pending: "bg-tile text-ink/70",
+    confirmed: "bg-primary/10 text-primary",
+    completed: "bg-tile text-ink/50",
+    cancelled: "bg-red-50 text-red-600",
+  }
 
   return (
-    <div className="max-w-4xl mx-auto p-8">
-      <h1 className="text-2xl font-bold mb-6">Admin Dashboard</h1>
+    <div className="max-w-4xl mx-auto px-6 py-16">
+      <h1 className="text-3xl font-bold mb-8">Admin Dashboard</h1>
 
-      <div className="grid grid-cols-3 gap-4 mb-8">
-        <div className="border rounded p-4 text-center">
+      <div className="grid grid-cols-3 gap-4 mb-10">
+        <div className="card p-6 flex flex-col items-center gap-2 text-center">
+          <span className="w-11 h-11 rounded-full bg-tile flex items-center justify-center">
+            <Stethoscope className="w-5 h-5 text-primary" />
+          </span>
           <p className="text-3xl font-bold">{doctorCount}</p>
-          <p className="text-sm text-gray-500">Doctors</p>
+          <p className="text-sm text-ink/60">Doctors</p>
         </div>
-        <div className="border rounded p-4 text-center">
+        <div className="card p-6 flex flex-col items-center gap-2 text-center">
+          <span className="w-11 h-11 rounded-full bg-tile flex items-center justify-center">
+            <Users className="w-5 h-5 text-primary" />
+          </span>
           <p className="text-3xl font-bold">{patientCount}</p>
-          <p className="text-sm text-gray-500">Patients</p>
+          <p className="text-sm text-ink/60">Patients</p>
         </div>
-        <div className="border rounded p-4 text-center">
+        <div className="card p-6 flex flex-col items-center gap-2 text-center">
+          <span className="w-11 h-11 rounded-full bg-tile flex items-center justify-center">
+            <CalendarCheck className="w-5 h-5 text-primary" />
+          </span>
           <p className="text-3xl font-bold">{appointments.length}</p>
-          <p className="text-sm text-gray-500">Appointments</p>
+          <p className="text-sm text-ink/60">Appointments</p>
         </div>
       </div>
 
       <h2 className="text-xl font-bold mb-4">All Appointments</h2>
       <div className="space-y-3">
         {appointments.map((appt) => (
-          <div key={appt.id} className="border rounded p-4">
-            <p className="font-semibold">{appt.patient?.full_name} with {appt.doctor?.full_name}</p>
-            <p className="text-sm text-gray-500">
-              {new Date(appt.scheduled_at).toLocaleString()}  {appt.status}
+          <div key={appt.id} className="card border-l-4 border-l-primary p-5">
+            <p className="font-semibold">{appt.patient?.full_name} <span className="font-normal text-ink/50">with</span> {appt.doctor?.full_name}</p>
+            <p className="text-sm text-ink/60 mb-2">
+              {new Date(appt.scheduled_at).toLocaleString()}
             </p>
+            <span className={`text-xs font-medium px-3 py-1 rounded-full ${statusStyles[appt.status] || "bg-tile"}`}>
+              {appt.status}
+            </span>
           </div>
         ))}
-        {appointments.length === 0 && <p>No appointments yet.</p>}
+        {appointments.length === 0 && <p className="text-ink/60">No appointments yet.</p>}
       </div>
     </div>
   )
