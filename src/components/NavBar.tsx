@@ -1,65 +1,23 @@
-"use client"
-import { useEffect, useState } from "react"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
-import { supabase } from "@/lib/supabase"
+import ThemeToggle from "@/components/ThemeToggle"
 
 export default function NavBar() {
-  const [role, setRole] = useState<"patient" | "doctor" | "admin" | null>(null)
-  const [loading, setLoading] = useState(true)
-  const pathname = usePathname()
-  const router = useRouter()
-
-  useEffect(() => {
-    async function loadRole() {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) {
-        setRole(null)
-        setLoading(false)
-        return
-      }
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", user.id)
-        .single()
-      setRole((profile?.role as "patient" | "doctor" | "admin") || null)
-      setLoading(false)
-    }
-    loadRole()
-  }, [pathname])
-
-  async function handleLogout() {
-    await supabase.auth.signOut()
-    router.push("/login")
-  }
-
-  if (loading) return null
-
   return (
-    <header className="border-b">
-      <nav className="max-w-5xl mx-auto flex items-center justify-between p-4">
-        <Link href="/" className="font-bold">Girum Telemedicine</Link>
-        <div className="flex items-center gap-4 text-sm">
-          {!role && (
-            <>
-              <Link href="/login">Log In</Link>
-              <Link href="/signup">Sign Up</Link>
-            </>
-          )}
-          {role === "patient" && (
-            <>
-              <Link href="/doctors">Doctors</Link>
-              <Link href="/book">Book</Link>
-              <Link href="/my-appointments">My Appointments</Link>
-              <Link href="/records">My Records</Link>
-              <Link href="/symptom-check">Symptom Checker</Link>
-              <Link href="/voice-check">Voice Checker</Link>
-            </>
-          )}
-          {role === "doctor" && <Link href="/dashboard">Dashboard</Link>}
-          {role === "admin" && <Link href="/admin">Admin</Link>}
-          {role && <button onClick={handleLogout}>Log Out</button>}
+    <header className="px-6 pt-6">
+      <nav className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-y-3 gap-x-6">
+        <Link href="/" className="flex items-center gap-2 shrink-0">
+          <span className="w-8 h-8 rounded-full bg-primary shrink-0" />
+          <span className="font-serif font-bold text-lg tracking-tight whitespace-nowrap">Girum Telemedicine</span>
+        </Link>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+          <Link href="/login" className="hover:text-primary transition-colors whitespace-nowrap">Log In</Link>
+          <ThemeToggle />
+          <Link
+            href="/signup"
+            className="btn-animated bg-primary hover:bg-primary-dark text-white px-6 py-2.5 rounded-full font-medium whitespace-nowrap"
+          >
+            Sign Up
+          </Link>
         </div>
       </nav>
     </header>
