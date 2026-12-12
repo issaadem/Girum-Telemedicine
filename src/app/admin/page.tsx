@@ -77,7 +77,7 @@ export default function AdminDashboard() {
 
   if (!allowed) return <LoadingSpinner label="Checking access..." />
   if (loading) return <LoadingSpinner label="Loading hospital data..." />
-  if (error) return <p className="max-w-4xl mx-auto px-6 py-16 text-red-600">{error}</p>
+  if (error) return <p className="max-w-4xl mx-auto px-4 sm:px-6 py-6 md:py-16 text-red-600">{error}</p>
 
   const statusStyles: Record<string, string> = {
     pending: "bg-tile text-ink/70",
@@ -87,29 +87,29 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-16">
-      <h1 className="text-3xl font-bold mb-8">Admin Dashboard</h1>
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 md:py-16">
+      <h1 className="text-2xl md:text-3xl font-bold mb-5 md:mb-8">Admin Dashboard</h1>
 
-      <div className="grid grid-cols-3 gap-4 mb-10">
-        <div className="card p-6 flex flex-col items-center gap-2 text-center">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6 sm:mb-10">
+        <div className="card p-3 sm:p-6 flex flex-col items-center gap-2 text-center">
           <span className="w-11 h-11 rounded-full bg-tile flex items-center justify-center">
             <Stethoscope className="w-5 h-5 text-primary" />
           </span>
-          <p className="text-3xl font-bold">{doctorCount}</p>
+          <p className="text-2xl sm:text-3xl font-bold">{doctorCount}</p>
           <p className="text-sm text-ink/60">Doctors</p>
         </div>
-        <div className="card p-6 flex flex-col items-center gap-2 text-center">
+        <div className="card p-3 sm:p-6 flex flex-col items-center gap-2 text-center">
           <span className="w-11 h-11 rounded-full bg-tile flex items-center justify-center">
             <Users className="w-5 h-5 text-primary" />
           </span>
-          <p className="text-3xl font-bold">{patientCount}</p>
+          <p className="text-2xl sm:text-3xl font-bold">{patientCount}</p>
           <p className="text-sm text-ink/60">Patients</p>
         </div>
-        <div className="card p-6 flex flex-col items-center gap-2 text-center">
+        <div className="card p-3 sm:p-6 flex flex-col items-center gap-2 text-center">
           <span className="w-11 h-11 rounded-full bg-tile flex items-center justify-center">
             <CalendarCheck className="w-5 h-5 text-primary" />
           </span>
-          <p className="text-3xl font-bold">{appointments.length}</p>
+          <p className="text-2xl sm:text-3xl font-bold">{appointments.length}</p>
           <p className="text-sm text-ink/60">Appointments</p>
         </div>
       </div>

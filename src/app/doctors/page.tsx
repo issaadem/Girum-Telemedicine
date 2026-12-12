@@ -22,19 +22,19 @@ export default async function DoctorsPage() {
   const doctors = data as unknown as Doctor[] | null
 
   if (error) {
-    return <p className="max-w-3xl mx-auto px-6 py-16 text-red-600">Error loading doctors: {error.message}</p>
+    return <p className="max-w-3xl mx-auto px-4 sm:px-6 py-6 md:py-16 text-red-600">Error loading doctors: {error.message}</p>
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-16">
-      <h1 className="text-3xl font-bold mb-1">Our Doctors</h1>
-      <p className="text-ink/60 mb-8">Board specialists available at Girum Hospital</p>
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 md:py-16">
+      <h1 className="text-2xl md:text-3xl font-bold mb-1">Our Doctors</h1>
+      <p className="text-ink/60 mb-8">Board specialists available at Ethio Hospital</p>
       <div className="space-y-3">
         {doctors?.map((doctor) => (
           <div key={doctor.id} className="card border-l-4 border-l-primary p-5">
             <h2 className="text-lg font-semibold">{doctor.profiles?.full_name}</h2>
             <p className="text-sm text-primary">{doctor.specialties?.name}</p>
-            <p className="mt-2 text-sm text-ink/70">{doctor.bio}</p>
+            <p className="mt-2 text-sm text-ink/70 line-clamp-2 md:line-clamp-none">{doctor.bio}</p>
           </div>
         ))}
         {doctors?.length === 0 && <p className="text-ink/60">No doctors found.</p>}

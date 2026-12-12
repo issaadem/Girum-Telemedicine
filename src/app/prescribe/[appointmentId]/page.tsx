@@ -53,8 +53,8 @@ export default function PrescribePage() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-6 py-16">
-      <div className="card p-8">
+    <div className="max-w-md mx-auto px-4 sm:px-6 py-6 md:py-16">
+      <div className="card p-5 sm:p-8">
         <h1 className="text-2xl font-bold mb-6">Write Prescription</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
           <input

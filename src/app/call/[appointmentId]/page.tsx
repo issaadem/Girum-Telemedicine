@@ -48,9 +48,9 @@ export default function CallPage() {
   if (error) return <p className="p-8 text-red-600">{error}</p>
 
   return (
-    <div className="w-full h-screen p-4">
-      <h1 className="text-xl font-bold mb-2">Video Consultation</h1>
-      <VideoCallRoom roomId={appointmentId} displayName={displayName} onCallEnd={handleCallEnd} />
+    <div className="w-full h-dvh flex flex-col md:p-4">
+      <h1 className="hidden md:block text-xl font-bold mb-2">Video Consultation</h1>
+      <div className="relative flex-1 min-h-0 md:rounded-3xl overflow-hidden"><VideoCallRoom roomId={appointmentId} displayName={displayName} onCallEnd={handleCallEnd} /></div>
     </div>
   )
 }

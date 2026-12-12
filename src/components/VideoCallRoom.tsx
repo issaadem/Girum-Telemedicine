@@ -38,7 +38,7 @@ function CallStage({ displayName, onLeave }: { displayName: string; onLeave: () 
         </div>
       )}
 
-      <div className="absolute top-4 right-4 w-28 h-40 md:w-40 md:h-56 rounded-2xl overflow-hidden bg-neutral-800 border border-white/20">
+      <div className="absolute top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] w-28 h-40 md:w-40 md:h-56 rounded-2xl overflow-hidden bg-neutral-800 border border-white/20">
         {isCameraEnabled && localTrack ? (
           <VideoTrack
             trackRef={localTrack}
@@ -51,7 +51,7 @@ function CallStage({ displayName, onLeave }: { displayName: string; onLeave: () 
         <span className="absolute bottom-1 left-2 right-2 truncate text-xs text-white/80">{displayName}</span>
       </div>
 
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-3 card px-4 py-3">
+      <div className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 flex items-center gap-3 card px-4 py-3">
         <button
           onClick={() => localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled)}
           aria-label={isMicrophoneEnabled ? "Mute microphone" : "Unmute microphone"}

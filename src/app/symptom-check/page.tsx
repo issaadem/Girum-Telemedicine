@@ -28,7 +28,7 @@ export default function SymptomCheckPage() {
         body: JSON.stringify({ message: input, history: messages }),
       })
       if (!res.ok) {
-        setMessages([...newMessages, { role: "model", parts: [{ text: "Sorry, I&apos;m having trouble responding right now. Please try again in a moment." }] }])
+        setMessages([...newMessages, { role: "model", parts: [{ text: "Sorry, I am having trouble responding right now. Please try again in a moment." }] }])
         setLoading(false)
         return
       }
@@ -41,7 +41,7 @@ export default function SymptomCheckPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-6 py-10 flex flex-col h-[calc(100vh-6rem)]">
+    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-4 md:py-8 flex flex-col h-[calc(100dvh-3.75rem)] md:h-screen">
       <h1 className="text-2xl font-bold mb-1">Symptom Checker</h1>
       <p className="text-ink/60 text-sm mb-4">Describe how you&apos;re feeling, in Amharic or English.</p>
       <div className="card flex-1 overflow-y-auto p-5 space-y-3 mb-4">

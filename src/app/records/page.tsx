@@ -54,12 +54,12 @@ export default function PatientRecordsPage() {
   }, [])
 
   if (loading) return <LoadingSpinner label="Loading your records..." />
-  if (error) return <p className="max-w-3xl mx-auto px-6 py-16 text-red-600">{error}</p>
+  if (error) return <p className="max-w-3xl mx-auto px-4 sm:px-6 py-6 md:py-16 text-red-600">{error}</p>
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-16 space-y-14">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 md:py-16 space-y-8 md:space-y-14">
       <div>
-        <h1 className="text-3xl font-bold mb-8">Your Appointment History</h1>
+        <h1 className="text-2xl md:text-3xl font-bold mb-5 md:mb-8">Your Appointment History</h1>
         <div className="space-y-3">
           {appointments.map((appt) => (
             <div key={appt.id} className="card border-l-4 border-l-primary p-5">

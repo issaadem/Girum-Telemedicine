@@ -64,7 +64,7 @@ export default function VoiceCheckPage() {
         model: "gemini-3.1-flash-live-preview",
         config: {
           responseModalities: [Modality.AUDIO],
-          systemInstruction: "You are a friendly medical intake assistant for Girum Hospital in Addis Ababa. Speak in the same language the patient uses (Amharic or English). Ask about their symptoms with short spoken questions, then recommend a specialty to book with, or urgent care if it sounds serious. Never diagnose or prescribe."
+          systemInstruction: "You are a friendly medical intake assistant for Ethio Hospital in Addis Ababa. Speak in the same language the patient uses (Amharic or English). Ask about their symptoms with short spoken questions, then recommend a specialty to book with, or urgent care if it sounds serious. Never diagnose or prescribe."
         },
         callbacks: {
           onmessage: (msg: LiveServerMessage) => {
@@ -145,8 +145,8 @@ export default function VoiceCheckPage() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-6 py-16">
-      <div className="card p-10 text-center">
+    <div className="max-w-md mx-auto px-4 sm:px-6 py-6 md:py-16">
+      <div className="card p-6 sm:p-10 text-center">
         <h1 className="text-2xl font-bold mb-4">Voice Symptom Checker</h1>
         <p className="text-ink/70 mb-8">
           {status === "idle" && "Tap start and speak naturally, in Amharic or English. Headphones recommended."}

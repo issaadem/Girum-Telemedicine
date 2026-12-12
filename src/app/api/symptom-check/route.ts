@@ -5,7 +5,7 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
 export async function POST(req: Request) {
   const { message, history } = await req.json()
 
-  const systemInstruction = `You are a medical intake triage assistant for Girum Hospital in Addis Ababa, Ethiopia.
+  const systemInstruction = `You are a medical intake triage assistant for Ethio Hospital in Addis Ababa, Ethiopia.
 Respond in the same language the patient uses (Amharic or English).
 Ask clear follow-up questions to understand their symptoms, one or two at a time.
 Once you have enough information, recommend either: (1) which hospital specialty they should book with, or (2) that they should seek urgent in-person/emergency care if symptoms sound serious.

@@ -8,7 +8,7 @@ with new_appt as (
   insert into appointments (patient_id, doctor_id, scheduled_at, status)
   select
     (select id from auth.users where email = 'adem@test.com'),
-    (select p.id from profiles p join auth.users u on u.id = p.id where u.email = 'dr.hanna@girumhospital.com.et'),
+    (select p.id from profiles p join auth.users u on u.id = p.id where u.email = 'dr.hanna@ethiohospital.com.et'),
     now() + interval '2 days',
     'confirmed'
   returning id, patient_id
@@ -20,7 +20,7 @@ with new_appt as (
   insert into appointments (patient_id, doctor_id, scheduled_at, status)
   select
     (select id from auth.users where email = 'adem@test.com'),
-    (select p.id from profiles p join auth.users u on u.id = p.id where u.email = 'dr.ahmed@girumhospital.com.et'),
+    (select p.id from profiles p join auth.users u on u.id = p.id where u.email = 'dr.ahmed@ethiohospital.com.et'),
     now() - interval '3 days',
     'completed'
   returning id, patient_id, doctor_id
@@ -36,7 +36,7 @@ from new_appt a;
 insert into appointments (patient_id, doctor_id, scheduled_at, status)
 select
   (select id from auth.users where email = 'aadamomar88@gmail.com'),
-  (select p.id from profiles p join auth.users u on u.id = p.id where u.email = 'dr.meron@girumhospital.com.et'),
+  (select p.id from profiles p join auth.users u on u.id = p.id where u.email = 'dr.meron@ethiohospital.com.et'),
   now() + interval '5 days',
   'pending';
 
@@ -44,7 +44,7 @@ with new_appt as (
   insert into appointments (patient_id, doctor_id, scheduled_at, status)
   select
     (select id from auth.users where email = 'aadamomar88@gmail.com'),
-    (select p.id from profiles p join auth.users u on u.id = p.id where u.email = 'dr.selam@girumhospital.com.et'),
+    (select p.id from profiles p join auth.users u on u.id = p.id where u.email = 'dr.selam@ethiohospital.com.et'),
     now() + interval '1 days',
     'confirmed'
   returning id, patient_id
@@ -56,7 +56,7 @@ with new_appt as (
   insert into appointments (patient_id, doctor_id, scheduled_at, status)
   select
     (select id from auth.users where email = 'adem@test.com'),
-    (select p.id from profiles p join auth.users u on u.id = p.id where u.email = 'dr.kedir@girumhospital.com.et'),
+    (select p.id from profiles p join auth.users u on u.id = p.id where u.email = 'dr.kedir@ethiohospital.com.et'),
     now() - interval '10 days',
     'completed'
   returning id, patient_id

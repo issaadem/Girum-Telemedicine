@@ -64,8 +64,8 @@ export default function BookAppointmentPage() {
 
   if (step === "done") {
     return (
-      <div className="max-w-md mx-auto px-6 py-16">
-        <div className="card p-8 text-center">
+      <div className="max-w-md mx-auto px-4 sm:px-6 py-6 md:py-16">
+        <div className="card p-5 sm:p-8 text-center">
           <h1 className="text-xl font-bold mb-2">Appointment booked and paid!</h1>
           <p className="text-ink/70">We&apos;ll notify you once the doctor confirms.</p>
         </div>
@@ -75,15 +75,15 @@ export default function BookAppointmentPage() {
 
   if (step === "paying") {
     return (
-      <div className="max-w-md mx-auto px-6 py-16">
-        <div className="card p-8 text-center text-ink/70">Processing payment...</div>
+      <div className="max-w-md mx-auto px-4 sm:px-6 py-6 md:py-16">
+        <div className="card p-5 sm:p-8 text-center text-ink/70">Processing payment...</div>
       </div>
     )
   }
 
   return (
-    <div className="max-w-md mx-auto px-6 py-16">
-      <div className="card p-8">
+    <div className="max-w-md mx-auto px-4 sm:px-6 py-6 md:py-16">
+      <div className="card p-5 sm:p-8">
         <h1 className="text-2xl font-bold mb-1">Book an Appointment</h1>
         <p className="text-ink/60 mb-6">Consultation fee: {CONSULTATION_FEE} ETB</p>
         <form onSubmit={handleBooking} className="space-y-4">

@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     ttl: "2h",
   })
   token.addGrant({
-    room: `girum-appointment-${appointment.id}`,
+    room: `ethio-appointment-${appointment.id}`,
     roomJoin: true,
     canPublish: true,
     canSubscribe: true,

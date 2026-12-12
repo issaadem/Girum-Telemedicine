@@ -40,7 +40,7 @@ Deno.serve(async () => {
       body: JSON.stringify({
         from: "onboarding@resend.dev",
         to: email,
-        subject: "Appointment Reminder - Girum Hospital",
+        subject: "Appointment Reminder - Ethio Hospital",
         html: `<p>Hi ${appt.patient?.full_name ?? "there"}, this is a reminder about your appointment on ${new Date(appt.scheduled_at).toLocaleString()}.</p>`,
       }),
     });
