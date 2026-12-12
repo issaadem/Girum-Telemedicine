@@ -1,9 +1,11 @@
-﻿"use client"
+"use client"
 import { useEffect, useState } from "react"
-import { supabase } from "@/lib/supabase"
 import Link from "next/link"
+import { supabase } from "@/lib/supabase"
 import { useRequireRole } from "@/lib/useRequireRole"
 import LoadingSpinner from "@/components/LoadingSpinner"
+import { FilterTabs, JoinCallLink, StatusBadge, type StatusFilter } from "@/components/AppointmentUI"
+import { formatWhen, sortUpcomingFirst } from "@/lib/appointments"
 
 interface Appointment {
   id: string
@@ -18,73 +20,67 @@ export default function DoctorDashboard() {
   const [appointments, setAppointments] = useState<Appointment[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
-
-  async function loadAppointments() {
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
-      setError("You must be logged in as a doctor to view this page.")
-      setLoading(false)
-      return
-    }
-
-    const { data, error } = await supabase
-      .from("appointments")
-      .select(`
-        id,
-        scheduled_at,
-        status,
-        patient_id,
-        profiles ( full_name )
-      `)
-      .eq("doctor_id", user.id)
-      .order("scheduled_at", { ascending: true })
-
-    if (error) {
-      setError(error.message)
-    } else {
-      setAppointments((data as unknown as Appointment[]) || [])
-    }
-    setLoading(false)
-  }
+  const [filter, setFilter] = useState<StatusFilter>("all")
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
-    if (allowed) {
-      queueMicrotask(() => loadAppointments())
+    if (!allowed) return
+    let active = true
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) {
+        if (active) {
+          setError("You must be logged in as a doctor to view this page.")
+          setLoading(false)
+        }
+        return
+      }
+      const { data, error } = await supabase
+        .from("appointments")
+        .select(`id, scheduled_at, status, patient_id, profiles ( full_name )`)
+        .eq("doctor_id", user.id)
+        .order("scheduled_at", { ascending: true })
+      if (!active) return
+      if (error) {
+        setError(error.message)
+      } else {
+        setAppointments((data as unknown as Appointment[]) || [])
+      }
+      setLoading(false)
+    })
+    return () => {
+      active = false
     }
-  }, [allowed])
+  }, [allowed, reloadKey])
 
   async function updateStatus(appointmentId: string, status: string) {
     await supabase.from("appointments").update({ status }).eq("id", appointmentId)
-    loadAppointments()
+    setReloadKey((k) => k + 1)
   }
 
   if (!allowed) return <LoadingSpinner label="Checking access..." />
   if (loading) return <LoadingSpinner label="Loading your appointments..." />
-  if (error) return <p className="max-w-3xl mx-auto px-6 py-16 text-red-600">{error}</p>
+  if (error) return <p className="max-w-3xl mx-auto px-4 py-8 text-red-600">{error}</p>
 
-  const statusStyles: Record<string, string> = {
-    pending: "bg-tile text-ink/70",
-    confirmed: "bg-primary/10 text-primary",
-    completed: "bg-tile text-ink/50",
-    cancelled: "bg-red-50 text-red-600",
-  }
+  const visible = sortUpcomingFirst(filter === "all" ? appointments : appointments.filter((a) => a.status === filter))
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-16">
-      <h1 className="text-3xl font-bold mb-8">Your Appointments</h1>
-      <div className="space-y-4">
-        {appointments.map((appt) => (
-          <div key={appt.id} className="card border-l-4 border-l-primary p-5 flex flex-wrap justify-between items-center gap-4">
-            <div>
-              <p className="font-semibold">{appt.profiles?.full_name}</p>
-              <p className="text-sm text-ink/60 mb-2">
-                {new Date(appt.scheduled_at).toLocaleString()}
-              </p>
-              <span className={`text-xs font-medium px-3 py-1 rounded-full ${statusStyles[appt.status] || "bg-tile"}`}>
-                {appt.status}
-              </span>
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 md:py-12">
+      <h1 className="text-2xl md:text-3xl font-bold mb-4">Appointments</h1>
+      <FilterTabs items={appointments} value={filter} onChange={setFilter} />
+      <div className="space-y-3 mt-4">
+        {visible.map((appt) => (
+          <div
+            key={appt.id}
+            className="card border-l-4 border-l-primary p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+          >
+            <div className="min-w-0">
+              <p className="font-semibold truncate">{appt.profiles?.full_name}</p>
+              <p className="text-xs text-ink/60 mt-1">{formatWhen(appt.scheduled_at)}</p>
+              <div className="mt-2">
+                <StatusBadge status={appt.status} />
+              </div>
             </div>
-            <div className="flex gap-2 items-center flex-wrap">
+            <div className="flex flex-wrap items-center gap-2">
               {appt.status === "pending" && (
                 <>
                   <button
@@ -102,20 +98,24 @@ export default function DoctorDashboard() {
                 </>
               )}
               {appt.status === "confirmed" && (
-                <Link
-                  href={`/prescribe/${appt.id}?patientId=${appt.patient_id}`}
-                  className="btn-animated bg-accent hover:bg-accent-dark text-white px-4 py-2 rounded-full text-sm font-medium"
-                >
-                  Prescribe
-                </Link>
+                <>
+                  <Link
+                    href={`/prescribe/${appt.id}?patientId=${appt.patient_id}`}
+                    className="btn-animated bg-accent hover:bg-accent-dark text-white px-4 py-2 rounded-full text-sm font-medium"
+                  >
+                    Prescribe
+                  </Link>
+                  <JoinCallLink appointmentId={appt.id} />
+                </>
               )}
-              <Link href={`/call/${appt.id}`} className="btn-animated bg-primary hover:bg-primary-dark text-white px-5 py-2 rounded-full text-sm font-medium">
-                Join Call
-              </Link>
             </div>
           </div>
         ))}
-        {appointments.length === 0 && <p className="text-ink/60">No appointments scheduled.</p>}
+        {visible.length === 0 && (
+          <p className="text-ink/60 text-sm py-6 text-center">
+            {filter === "all" ? "No appointments scheduled." : `No ${filter} appointments.`}
+          </p>
+        )}
       </div>
     </div>
   )

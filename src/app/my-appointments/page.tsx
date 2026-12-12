@@ -1,9 +1,10 @@
 "use client"
 import { useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
-import Link from "next/link"
 import { useRequireRole } from "@/lib/useRequireRole"
 import LoadingSpinner from "@/components/LoadingSpinner"
+import { FilterTabs, JoinCallLink, StatusBadge, type StatusFilter } from "@/components/AppointmentUI"
+import { formatWhen, sortUpcomingFirst } from "@/lib/appointments"
 
 interface Appointment {
   id: string
@@ -17,52 +18,63 @@ export default function MyAppointmentsPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
+  const [filter, setFilter] = useState<StatusFilter>("all")
 
   useEffect(() => {
     if (!allowed) return
-    async function loadAppointments() {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
+    let active = true
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) {
+        if (active) setLoading(false)
+        return
+      }
       const { data, error } = await supabase
         .from("appointments")
         .select(`id, scheduled_at, status, doctors ( profiles ( full_name ), specialties ( name ) )`)
         .eq("patient_id", user.id)
         .order("scheduled_at", { ascending: true })
+      if (!active) return
       if (error) {
         setError(error.message)
       } else {
         setAppointments((data as unknown as Appointment[]) || [])
       }
       setLoading(false)
+    })
+    return () => {
+      active = false
     }
-    loadAppointments()
   }, [allowed])
 
   if (!allowed) return <LoadingSpinner label="Checking access..." />
   if (loading) return <LoadingSpinner label="Loading your appointments..." />
-  if (error) return <p className="max-w-3xl mx-auto px-6 py-16 text-red-600">{error}</p>
+  if (error) return <p className="max-w-3xl mx-auto px-4 py-8 text-red-600">{error}</p>
+
+  const visible = sortUpcomingFirst(filter === "all" ? appointments : appointments.filter((a) => a.status === filter))
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-16">
-      <h1 className="text-3xl font-bold mb-8">My Appointments</h1>
-      <div className="space-y-3">
-        {appointments.map((appt) => (
-          <div key={appt.id} className="card border-l-4 border-l-primary p-5 flex justify-between items-center">
-            <div>
-              <p className="font-semibold">{appt.doctors?.profiles?.full_name}</p>
-              <p className="text-sm text-primary">{appt.doctors?.specialties?.name}</p>
-              <p className="text-sm text-ink/60">
-                {new Date(appt.scheduled_at).toLocaleString()} &middot; {appt.status}
-              </p>
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 md:py-12">
+      <h1 className="text-2xl md:text-3xl font-bold mb-4">My Appointments</h1>
+      <FilterTabs items={appointments} value={filter} onChange={setFilter} />
+      <div className="space-y-3 mt-4">
+        {visible.map((appt) => (
+          <div key={appt.id} className="card border-l-4 border-l-primary p-4 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-semibold truncate">{appt.doctors?.profiles?.full_name}</p>
+              <p className="text-sm text-primary truncate">{appt.doctors?.specialties?.name}</p>
+              <p className="text-xs text-ink/60 mt-1">{formatWhen(appt.scheduled_at)}</p>
+              <div className="mt-2">
+                <StatusBadge status={appt.status} />
+              </div>
             </div>
-            {appt.status === "confirmed" && (
-              <Link href={`/call/${appt.id}`} className="btn-animated bg-primary hover:bg-primary-dark text-white px-5 py-2 rounded-full text-sm font-medium">
-                Join Call
-              </Link>
-            )}
+            {appt.status === "confirmed" && <JoinCallLink appointmentId={appt.id} />}
           </div>
         ))}
-        {appointments.length === 0 && <p className="text-ink/60">No appointments yet.</p>}
+        {visible.length === 0 && (
+          <p className="text-ink/60 text-sm py-6 text-center">
+            {filter === "all" ? "No appointments yet." : `No ${filter} appointments.`}
+          </p>
+        )}
       </div>
     </div>
   )
